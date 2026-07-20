@@ -1,0 +1,10 @@
+name: PixeledAPI
+version: '1.0.0-SNAPSHOT'
+main: io.github.theodoremeyer.spigotmc.pixeledapi.PixeledAPI
+api-version: '1.21'
+prefix: PixeledAPI
+authors: [ Theodore Meyer ]
+description: Mob ai control
+website: theodoremeyer.github.io
+load: STARTUP
+depend: [NBTAPI]

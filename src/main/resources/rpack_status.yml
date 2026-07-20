@@ -1,0 +1,7 @@
+resourcepack:
+  combined: true
+  version: "1.0.0"
+  generatedAt: "2025-12-30T12:34:56Z"
+  includedPlugins:
+    - MyPlugin
+    - PixelControl
