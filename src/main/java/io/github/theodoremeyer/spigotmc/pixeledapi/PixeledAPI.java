@@ -1,6 +1,7 @@
 package io.github.theodoremeyer.spigotmc.pixeledapi;
 
 import io.github.theodoremeyer.spigotmc.pixeledapi.block.CustomBlockService;
+import io.github.theodoremeyer.spigotmc.pixeledapi.command.CommandService;
 import io.github.theodoremeyer.spigotmc.pixeledapi.data.DataManager;
 import io.github.theodoremeyer.spigotmc.pixeledapi.data.FileManager;
 import io.github.theodoremeyer.spigotmc.pixeledapi.data.player.PlayerDataStore;
@@ -33,6 +34,7 @@ public final class PixeledAPI extends JavaPlugin {
     private final CustomItemRegistry itemRegistry;
     private final RecipeRegistry recipeRegistry;
 
+    private final CommandService commandsService;
     private final EnchantmentService enchantmentService;
     private final DataPackService dataPackService;
     private final CustomBlockService blockRegistry = new CustomBlockService();
@@ -53,6 +55,7 @@ public final class PixeledAPI extends JavaPlugin {
         this.itemRegistry = new CustomItemRegistry(this);
         this.recipeRegistry = new RecipeRegistry();
 
+        this.commandsService = new CommandService();
         this.enchantmentService = new EnchantmentService();
         this.dataPackService = new DataPackService(this);
     }
@@ -98,6 +101,8 @@ public final class PixeledAPI extends JavaPlugin {
         dataManager.saveAllStores();
         getLogger().info("Disabled all Modules!");
         recipeRegistry.disable();
+
+        commandsService.unregisterAll(this);
     }
 
     //API
@@ -112,6 +117,7 @@ public final class PixeledAPI extends JavaPlugin {
     DataPackService getDataPackService() { return dataPackService; }
     CustomBlockService getBlockRegistry() { return blockRegistry; }
     @Nullable GeyserService getGeyserService() { return geyserService; }
+    CommandService getCommandService() { return commandsService; }
 
     public FileManager getorLoadFileManager(JavaPlugin javaPlugin) {
         if (fileManagerMap.containsKey(javaPlugin)) {

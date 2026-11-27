@@ -5,6 +5,13 @@ api-version: '1.21'
 prefix: PixeledAPI
 authors: [ Theodore Meyer ]
 description: Mob ai control
-website: theodoremeyer.github.io
+website: https://theo.2bameyer.net
 load: STARTUP
 depend: [NBTAPI]
+commands:
+  register:
+    description: Submit registration status or administer applications
+    usage: /register <accept|deny|status> <player> [rank]
+  unregister:
+    description: Admin-only unregister
+    usage: /unregister <player>

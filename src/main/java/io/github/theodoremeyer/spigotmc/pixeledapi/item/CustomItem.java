@@ -2,7 +2,6 @@ package io.github.theodoremeyer.spigotmc.pixeledapi.item;
 
 import io.github.theodoremeyer.spigotmc.pixeledapi.PixelAPI;
 import io.github.theodoremeyer.spigotmc.pixeledapi.block.CustomBlock;
-import net.minecraft.network.protocol.game.ClientboundTrackedWaypointPacket;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -42,12 +41,8 @@ public class CustomItem {
     private Byte tagValue;
     private Integer customModelData;
 
-    private final List<Enchantment> enchantments =
-            new ArrayList<>();
-
-    private final List<Consumer<ItemMeta>>
-            metaModifiers =
-            new ArrayList<>();
+    private final List<Enchantment> enchantments = new ArrayList<>();
+    private final List<Consumer<ItemMeta>> metaModifiers = new ArrayList<>();
 
     private CustomBlock customBlock;
 
@@ -87,15 +82,12 @@ public class CustomItem {
      * ---------- Metadata ----------
      */
     public CustomItem setDisplayName(String name) {
-        this.displayName =
-                ChatColor.translateAlternateColorCodes('&', name);
+        this.displayName = ChatColor.translateAlternateColorCodes('&', name);
         return this;
     }
 
     public CustomItem addLore(String line) {
-        lore.add(
-                ChatColor.translateAlternateColorCodes('&', line)
-        );
+        lore.add(ChatColor.translateAlternateColorCodes('&', line));
         return this;
     }
 
@@ -126,14 +118,9 @@ public class CustomItem {
         return this;
     }
 
-    public <T> CustomItem addPersistentData(NamespacedKey key,
-            PersistentDataType<?, T> type, T value
-    ) {
-
-        metaModifiers.add(meta ->
-                meta.getPersistentDataContainer()
-                        .set(key, type, value)
-        );
+    public <T> CustomItem addPersistentData(
+            NamespacedKey key, PersistentDataType<?, T> type, T value) {
+        metaModifiers.add(meta -> meta.getPersistentDataContainer().set(key, type, value));
         return this;
     }
 
@@ -142,7 +129,9 @@ public class CustomItem {
         return this;
     }
 
-    public CustomBlock getCustomBlock() { return customBlock; }
+    public CustomBlock getCustomBlock() {
+        return customBlock;
+    }
 
     /*
      * ---------- Build ----------
@@ -154,43 +143,32 @@ public class CustomItem {
 
         ItemMeta meta = item.getItemMeta();
 
-        if (meta == null) return item;
+        if (meta == null) {
+            return item;
+        }
 
-        if (displayName != null)
+        if (displayName != null) {
             meta.setDisplayName(displayName);
+        }
 
-        if (!lore.isEmpty()) meta.setLore(lore);
+        if (!lore.isEmpty()) {
+            meta.setLore(lore);
+        }
 
         if (key != null) {
-
-            NamespacedKey tag =
-                    registry.getOrCreateTag(
-                            key.getNamespace(),
-                            key.getKey()
-                    );
-
-            meta.getPersistentDataContainer()
-                    .set(
-                            tag,
-                            PersistentDataType.BYTE,
-                            tagValue == null
-                                    ? (byte) 1
-                                    : tagValue
-                    );
+            NamespacedKey tag = registry.getOrCreateTag(key.getNamespace(), key.getKey());
+            meta.getPersistentDataContainer().set(
+                    tag, PersistentDataType.BYTE, tagValue == null ? (byte) 1 : tagValue);
 
             if (customModelData == null) {
-                customModelData =
-                        registry.getOrReserveModelId(
-                                key.getNamespace(),
-                                key.getKey()
-                        );
+                customModelData = registry.getOrReserveModelId(key.getNamespace(), key.getKey());
             }
 
             meta.setCustomModelData(customModelData);
         }
 
-        for (Enchantment e : enchantments) {
-            meta.addEnchant(e, 1, true);
+        for (Enchantment enchantment : enchantments) {
+            meta.addEnchant(enchantment, 1, true);
         }
 
         for (Consumer<ItemMeta> modifier : metaModifiers) {
@@ -206,25 +184,11 @@ public class CustomItem {
      * ---------- Recipes ----------
      */
 
-    public void registerShapedRecipe(String[] shape,
-            Map<Character, Material> ingredients
-    ) {
+    public void registerShapedRecipe(String[] shape, Map<Character, Material> ingredients) {
+        requireKey();
 
-        if (key == null)
-            throw new IllegalStateException(
-                    "Item key not set."
-            );
-
-        NamespacedKey recipeKey =
-                new NamespacedKey(
-                        plugin,
-                        key.getNamespace()
-                                + "_"
-                                + key.getKey()
-                );
-
-        ShapedRecipe recipe =
-                new ShapedRecipe(recipeKey, build());
+        NamespacedKey recipeKey = createRecipeKey();
+        ShapedRecipe recipe = new ShapedRecipe(recipeKey, build());
 
         recipe.shape(shape);
 
@@ -236,48 +200,30 @@ public class CustomItem {
             );
         }
 
-        PixelAPI.registerRecipe(
-                new CustomRecipe(
-                        key.getNamespace(), recipe, recipeKey
-                )
-        );
+        PixelAPI.registerRecipe(new CustomRecipe(key.getNamespace(), recipe, recipeKey));
     }
 
     public void registerShapelessRecipe(List<Material> ingredients) {
-        if (key == null)
-            throw new IllegalStateException(
-                    "Item key not set."
-            );
+        requireKey();
 
-        NamespacedKey recipeKey =
-                new NamespacedKey(
-                        plugin,
-                        key.getNamespace()
-                                + "_"
-                                + key.getKey()
-                );
+        NamespacedKey recipeKey = createRecipeKey();
+        ShapelessRecipe recipe = new ShapelessRecipe(recipeKey, build());
 
-        ShapelessRecipe recipe =
-                new ShapelessRecipe(
-                        recipeKey,
-                        build()
-                );
-
-        for (Material mat :
-                ingredients) {
-
-            recipe.addIngredient(
-                    mat
-            );
+        for (Material material : ingredients) {
+            recipe.addIngredient(material);
         }
 
-        PixelAPI.registerRecipe(
-                new CustomRecipe(
-                        key.getNamespace(),
-                        recipe,
-                        recipeKey
-                )
-        );
+        PixelAPI.registerRecipe(new CustomRecipe(key.getNamespace(), recipe, recipeKey));
+    }
+
+    private void requireKey() {
+        if (key == null) {
+            throw new IllegalStateException("Item key not set.");
+        }
+    }
+
+    private NamespacedKey createRecipeKey() {
+        return new NamespacedKey(plugin, key.getNamespace() + "_" + key.getKey());
     }
 
     /*
@@ -325,9 +271,9 @@ public class CustomItem {
     }
 
     public boolean isCustom(ItemStack item) {
-        if (item == null) return false;
-        if (item.getType() != material) return false;
-        if (!item.hasItemMeta()) return false;
+        if (item == null || item.getType() != material || !item.hasItemMeta()) {
+            return false;
+        }
 
         ItemMeta meta = item.getItemMeta();
 

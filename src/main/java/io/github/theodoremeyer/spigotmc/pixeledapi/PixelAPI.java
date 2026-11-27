@@ -1,6 +1,7 @@
 package io.github.theodoremeyer.spigotmc.pixeledapi;
 
 import io.github.theodoremeyer.spigotmc.pixeledapi.block.CustomBlockService;
+import io.github.theodoremeyer.spigotmc.pixeledapi.command.CommandService;
 import io.github.theodoremeyer.spigotmc.pixeledapi.data.DataManager;
 import io.github.theodoremeyer.spigotmc.pixeledapi.data.FileManager;
 import io.github.theodoremeyer.spigotmc.pixeledapi.data.module.IModuleDataStore;
@@ -175,6 +176,13 @@ public class PixelAPI {
      */
     public static EnchantmentService getEnchantmentService() {
         return plugin.getEnchantmentService();
+    }
+
+    /*
+    Command
+     */
+    public static CommandService getCommandService() {
+        return plugin.getCommandService();
     }
 
     /*
